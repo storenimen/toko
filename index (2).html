@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buku Gudang — Manajemen Toko</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF1EC;
+  --paper-2:#E3E8E1;
+  --ink:#182620;
+  --ink-soft:#4B5A52;
+  --line:#C7D0C4;
+  --card:#F8FAF6;
+  --accent:#C77B2C;
+  --accent-soft:#F1DCC0;
+  --teal:#2B6E62;
+  --teal-soft:#DCEAE6;
+  --red:#B54B3F;
+  --red-soft:#F3DBD6;
+  --radius:10px;
+  --shadow:0 1px 2px rgba(24,38,32,0.06), 0 4px 14px rgba(24,38,32,0.05);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Inter',system-ui,sans-serif;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.display{font-family:'Space Grotesk',sans-serif;}
+.mono{font-family:'IBM Plex Mono',monospace;}
+button{font-family:inherit;cursor:pointer;}
+input,select,textarea{font-family:inherit;}
+::selection{background:var(--accent-soft);}
+
+/* ---------- Layout ---------- */
+#app{min-height:100vh;display:flex;flex-direction:column;}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 20px;background:var(--ink);color:var(--paper);
+  position:sticky;top:0;z-index:40;
+}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand-mark{
+  width:30px;height:30px;border-radius:7px;background:var(--accent);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-family:'Space Grotesk';font-size:14px;
+  flex-shrink:0;
+}
+.brand-name{font-family:'Space Grotesk';font-weight:600;font-size:15px;letter-spacing:0.2px;}
+.brand-sub{font-size:11px;color:#9FB0A6;font-family:'IBM Plex Mono';}
+.session{display:flex;align-items:center;gap:10px;font-size:13px;}
+.session-role{
+  padding:3px 9px;border-radius:20px;font-size:11px;font-family:'IBM Plex Mono';
+  background:var(--accent-soft);color:#5B3A11;
+}
+.session-role.owner{background:var(--teal-soft);color:#153F37;}
+.logout-btn{
+  background:transparent;border:1px solid #3A4A42;color:var(--paper);
+  padding:6px 12px;border-radius:7px;font-size:12px;
+}
+.logout-btn:hover{background:#243128;}
+
+.tabs{
+  display:flex;gap:2px;background:#101A14;padding:0 14px;overflow-x:auto;
+}
+.tab-btn{
+  background:transparent;border:none;color:#9FB0A6;padding:11px 14px;
+  font-size:13px;font-weight:500;border-bottom:2px solid transparent;white-space:nowrap;
+}
+.tab-btn.active{color:#fff;border-bottom-color:var(--accent);}
+.tab-btn:hover:not(.active){color:#D8E2DC;}
+
+main{flex:1;max-width:1080px;width:100%;margin:0 auto;padding:22px 18px 60px;}
+.page{display:none;}
+.page.active{display:block;animation:fade .25s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+.page-head{margin-bottom:18px;}
+.page-head h1{font-size:21px;margin:0 0 4px;font-weight:600;}
+.page-head p{margin:0;color:var(--ink-soft);font-size:13px;}
+
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;box-shadow:var(--shadow);margin-bottom:16px;
+}
+.card h3{margin:0 0 12px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+@media(max-width:700px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+label{display:block;font-size:12px;color:var(--ink-soft);margin-bottom:4px;font-weight:500;}
+input[type=text],input[type=number],input[type=password],input[type=tel],input[type=date],input[type=month],select,textarea{
+  width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:7px;
+  background:#fff;font-size:13.5px;color:var(--ink);margin-bottom:12px;
+}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent);}
+.field{margin-bottom:0;}
+.btn{
+  border:none;border-radius:7px;padding:9px 16px;font-size:13.5px;font-weight:600;
+  background:var(--ink);color:#fff;
+}
+.btn:hover{background:#25352C;}
+.btn.primary{background:var(--accent);}
+.btn.primary:hover{background:#AD6A24;}
+.btn.teal{background:var(--teal);}
+.btn.teal:hover{background:#215A50;}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);}
+.btn.ghost:hover{background:var(--paper-2);}
+.btn.danger{background:var(--red);}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;}
+
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);}
+th{color:var(--ink-soft);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:0.4px;}
+tr:last-child td{border-bottom:none;}
+.table-wrap{overflow-x:auto;}
+
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-family:'IBM Plex Mono';}
+.badge.low{background:var(--red-soft);color:#7A2E23;}
+.badge.ok{background:var(--teal-soft);color:#153F37;}
+.badge.mid{background:var(--accent-soft);color:#5B3A11;}
+
+.stat{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px;box-shadow:var(--shadow);
+}
+.stat .num{font-family:'Space Grotesk';font-size:26px;font-weight:700;margin:2px 0;}
+.stat .lbl{font-size:12px;color:var(--ink-soft);}
+
+.alert{
+  border-radius:var(--radius);padding:13px 15px;margin-bottom:14px;font-size:13px;
+  display:flex;gap:10px;align-items:flex-start;
+}
+.alert.warn{background:var(--red-soft);color:#7A2E23;border:1px solid #E0B4AB;}
+.alert.info{background:var(--teal-soft);color:#153F37;border:1px solid #A9CFC7;}
+
+/* ---------- Login ---------- */
+.login-wrap{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:
+    radial-gradient(circle at 20% 20%, #22332A 0%, transparent 45%),
+    var(--ink);
+  padding:20px;
+}
+.login-card{
+  width:100%;max-width:380px;background:var(--card);border-radius:14px;
+  padding:30px 26px;box-shadow:0 20px 60px rgba(0,0,0,0.35);
+}
+.login-brand{display:flex;align-items:center;gap:10px;margin-bottom:22px;}
+.login-brand .brand-mark{width:38px;height:38px;font-size:17px;}
+.login-brand div{font-family:'Space Grotesk';font-weight:700;font-size:18px;}
+.role-switch{display:flex;background:var(--paper-2);border-radius:8px;padding:3px;margin-bottom:18px;}
+.role-switch button{flex:1;background:transparent;border:none;padding:8px;border-radius:6px;font-size:13px;font-weight:600;color:var(--ink-soft);}
+.role-switch button.active{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,0.12);}
+.login-error{color:var(--red);font-size:12.5px;margin:-6px 0 12px;min-height:16px;}
+.setup-note{font-size:12px;color:var(--ink-soft);background:var(--paper-2);padding:10px 12px;border-radius:8px;margin-bottom:16px;line-height:1.5;}
+
+/* ---------- Receipt / WA preview ---------- */
+.receipt{
+  background:#fff;border:1px dashed var(--line);border-radius:8px;padding:16px;
+  font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.6;white-space:pre-wrap;color:#2A362F;
+}
+
+/* ---------- Print ---------- */
+.print-only{display:none;}
+@media print{
+  .topbar,.tabs,.btn-row,.no-print,.card > .btn-row{display:none !important;}
+  body{background:#fff;}
+  main{max-width:100%;padding:0;}
+  .card{box-shadow:none;border:none;padding:0;margin-bottom:26px;}
+  .print-only{display:block;}
+}
+
+.footer-note{text-align:center;color:var(--ink-soft);font-size:11.5px;margin-top:30px;}
+.empty{color:var(--ink-soft);font-size:13px;padding:14px 0;text-align:center;}
+.two-col-inline{display:flex;gap:10px;}
+.two-col-inline > *{flex:1;}
+.small-note{font-size:11.5px;color:var(--ink-soft);margin-top:-6px;margin-bottom:12px;}
+.tag-list{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.pill{background:var(--paper-2);border-radius:20px;padding:4px 10px;font-size:12px;display:flex;align-items:center;gap:6px;}
+.pill button{background:none;border:none;color:var(--red);font-weight:700;padding:0;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* =========================================================
+   BUKU GUDANG — App state & storage helpers
+   ========================================================= */
+/* ====== KONFIGURASI KONEKSI (WAJIB DIISI SEBELUM DIPAKAI) ======
+   1. Buat Google Sheet + Apps Script sesuai panduan yang diberikan.
+   2. Deploy Apps Script sebagai Web App, salin URL-nya ke API_URL di bawah.
+   3. Ganti TOKEN dengan kode rahasia bebas (harus SAMA PERSIS dengan
+      SECRET_TOKEN di kode Apps Script).
+   ================================================================= */
+const API_URL = 'https://script.google.com/macros/s/AKfycbyVdpFxoCFxax28whzJMXSC3A2Kks0ODbVGDGJUfzXGsCfqP7ASUcjkvTsDp4yZnAz0Gw/exec';
+const TOKEN   = '06022561256';
+
+let DB = null; // { shopName, waNumber, users:{owner:{pin}, employees:[{name,pin}]}, items:[], tx:[], attendance:[] }
+let session = null; // { role:'owner'|'karyawan', name }
+let activeTab = 'dashboard';
+
+function defaultDB(){
+  return {
+    shopName: 'Toko Anda',
+    waNumber: '',
+    lowStockDefault: 5,
+    users: { owner: { pin: 'owner123' }, employees: [] },
+    items: [],
+    tx: [],
+    attendance: [],
+    expenses: []
+  };
+}
+
+async function loadDB(){
+  if(API_URL.includes('PASTE_URL_WEB_APP')){
+    console.warn('API_URL belum diisi — memakai data sementara di memori saja.');
+    DB = defaultDB();
+    return;
+  }
+  try{
+    const res = await fetch(`${API_URL}?token=${encodeURIComponent(TOKEN)}`);
+    const text = await res.text();
+    const parsed = JSON.parse(text);
+    DB = (parsed && parsed.users) ? parsed : defaultDB();
+    if(!DB.expenses) DB.expenses = [];
+    if(!parsed || !parsed.users){ await saveDB(); }
+  }catch(e){
+    console.error('Gagal memuat data', e);
+    DB = defaultDB();
+  }
+}
+async function saveDB(){
+  if(API_URL.includes('PASTE_URL_WEB_APP')) return;
+  try{
+    await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // hindari CORS preflight
+      body: JSON.stringify({ token: TOKEN, data: DB })
+    });
+  }catch(e){
+    console.error('Gagal menyimpan data', e);
+    alert('Gagal menyimpan data. Periksa koneksi internet lalu coba lagi.');
+  }
+}
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function fmtRp(n){ return 'Rp' + Number(n||0).toLocaleString('id-ID'); }
+function fmtDT(ts){
+  const d = new Date(ts);
+  return d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}) + ' ' + d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+}
+function monthKey(ts){ const d=new Date(ts); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+function todayKey(ts){ const d=new Date(ts||Date.now()); return d.toISOString().slice(0,10); }
+
+/* =========================================================
+   RENDER ROOT
+   ========================================================= */
+function render(){
+  const app = document.getElementById('app');
+  if(!session){ app.innerHTML = loginView(); attachLoginEvents(); return; }
+  app.innerHTML = shellView();
+  attachShellEvents();
+  renderTab();
+}
+
+/* =========================================================
+   LOGIN VIEW
+   ========================================================= */
+let loginRole = 'karyawan';
+let loginError = '';
+
+function loginView(){
+  const hasEmployees = DB.users.employees.length > 0;
+  return `
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-mark">BG</div>
+        <div>${escapeHtml(DB.shopName)}</div>
+      </div>
+      <div class="role-switch">
+        <button data-role="karyawan" class="${loginRole==='karyawan'?'active':''}">Karyawan</button>
+        <button data-role="owner" class="${loginRole==='owner'?'active':''}">Owner</button>
+      </div>
+      ${loginRole==='karyawan' ? `
+        ${!hasEmployees ? `<div class="setup-note">Belum ada akun karyawan. Minta Owner menambahkannya lewat menu Pengaturan setelah login sebagai Owner.</div>` : ''}
+        <label>Nama Karyawan</label>
+        <select id="login-emp-select">
+          <option value="">Pilih nama…</option>
+          ${DB.users.employees.map(e=>`<option value="${escapeAttr(e.name)}">${escapeHtml(e.name)}</option>`).join('')}
+        </select>
+        <label>PIN</label>
+        <input type="password" id="login-pin" placeholder="4-6 digit PIN" inputmode="numeric">
+      ` : `
+        <label>PIN Owner</label>
+        <input type="password" id="login-pin" placeholder="PIN owner" inputmode="numeric">
+        <div class="small-note">PIN default awal: <span class="mono">owner123</span> — segera ganti di menu Pengaturan.</div>
+      `}
+      <div class="login-error">${loginError}</div>
+      <button class="btn primary" id="login-btn" style="width:100%;padding:11px;">Masuk</button>
+    </div>
+  </div>`;
+}
+
+function attachLoginEvents(){
+  document.querySelectorAll('.role-switch button').forEach(b=>{
+    b.onclick = ()=>{ loginRole = b.dataset.role; loginError=''; render(); };
+  });
+  document.getElementById('login-btn').onclick = ()=>{
+    const pin = document.getElementById('login-pin').value.trim();
+    if(loginRole==='owner'){
+      if(pin === DB.users.owner.pin){ session={role:'owner',name:'Owner'}; activeTab='dashboard'; render(); }
+      else { loginError='PIN owner salah.'; render(); }
+    }else{
+      const sel = document.getElementById('login-emp-select');
+      const name = sel ? sel.value : '';
+      if(!name){ loginError='Pilih nama karyawan terlebih dahulu.'; render(); return; }
+      const emp = DB.users.employees.find(e=>e.name===name);
+      if(emp && emp.pin === pin){ session={role:'karyawan',name:emp.name}; activeTab='dashboard'; render(); }
+      else { loginError='PIN salah.'; render(); }
+    }
+  };
+}
+
+/* =========================================================
+   SHELL (topbar + tabs)
+   ========================================================= */
+function tabsForRole(){
+  const common = [
+    {id:'dashboard', label:'Dashboard'},
+    {id:'stok', label:'Stok Barang'},
+    {id:'ambil', label:'Ambil Barang'},
+    {id:'absensi', label:'Absensi'},
+    {id:'laporan', label:'Laporan Bulanan'},
+  ];
+  if(session.role==='owner'){
+    common.splice(3,0,{id:'pembelian', label:'Pembelian Barang'});
+    common.splice(4,0,{id:'biaya', label:'Biaya Operasional'});
+    common.push({id:'pengaturan', label:'Pengaturan'});
+  }
+  return common;
+}
+
+function shellView(){
+  const tabs = tabsForRole();
+  return `
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">BG</div>
+      <div>
+        <div class="brand-name">${escapeHtml(DB.shopName)}</div>
+        <div class="brand-sub">buku gudang</div>
+      </div>
+    </div>
+    <div class="session">
+      <span class="session-role ${session.role}">${session.role==='owner'?'OWNER':'KARYAWAN'}</span>
+      <span>${escapeHtml(session.name)}</span>
+      <button class="logout-btn" id="refresh-btn" title="Ambil data terbaru sekarang">⟳ Refresh</button>
+      <button class="logout-btn" id="logout-btn">Keluar</button>
+    </div>
+  </div>
+  <div class="tabs">
+    ${tabs.map(t=>`<button class="tab-btn ${activeTab===t.id?'active':''}" data-tab="${t.id}">${t.label}</button>`).join('')}
+  </div>
+  <main id="main-area"></main>
+  `;
+}
+
+function attachShellEvents(){
+  document.getElementById('logout-btn').onclick = ()=>{ session=null; render(); };
+  document.getElementById('refresh-btn').onclick = async ()=>{
+    const btn = document.getElementById('refresh-btn');
+    btn.textContent = '⟳ Memuat…'; btn.disabled = true;
+    await loadDB();
+    renderTab();
+    render(); // re-render shell too in case shopName/tabs changed
+  };
+  document.querySelectorAll('.tab-btn').forEach(b=>{
+    b.onclick = ()=>{ activeTab=b.dataset.tab; renderTab(); };
+  });
+}
+
+function renderTab(){
+  const el = document.getElementById('main-area');
+  const map = {
+    dashboard: dashboardView,
+    stok: stokView,
+    ambil: ambilView,
+    pembelian: pembelianView,
+    biaya: biayaView,
+    absensi: absensiView,
+    laporan: laporanView,
+    pengaturan: pengaturanView,
+  };
+  el.innerHTML = (map[activeTab]||dashboardView)();
+  const attach = {
+    dashboard: attachDashboardEvents,
+    stok: attachStokEvents,
+    ambil: attachAmbilEvents,
+    pembelian: attachPembelianEvents,
+    biaya: attachBiayaEvents,
+    absensi: attachAbsensiEvents,
+    laporan: attachLaporanEvents,
+    pengaturan: attachPengaturanEvents,
+  }[activeTab];
+  if(attach) attach();
+  el.scrollIntoView({behavior:'instant',block:'start'});
+}
+
+function escapeHtml(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function escapeAttr(s){ return escapeHtml(s); }
+
+/* =========================================================
+   DASHBOARD
+   ========================================================= */
+function lowStockItems(){
+  return DB.items.filter(it => it.stock <= (it.threshold ?? DB.lowStockDefault));
+}
+function dashboardView(){
+  const low = lowStockItems();
+  const totalItems = DB.items.length;
+  const totalStock = DB.items.reduce((a,b)=>a+Number(b.stock||0),0);
+  const todayOut = DB.tx.filter(t=>t.type==='out' && todayKey(t.ts)===todayKey()).length;
+  const todayAttendance = DB.attendance.filter(a=>todayKey(a.ts)===todayKey());
+
+  return `
+  <div class="page-head">
+    <h1>Dashboard</h1>
+    <p>Ringkasan stok dan aktivitas hari ini.</p>
+  </div>
+
+  ${low.length ? `
+  <div class="alert warn">
+    <div>⚠️</div>
+    <div>
+      <strong>${low.length} barang stoknya menipis:</strong>
+      ${low.map(i=>escapeHtml(i.name)+' ('+i.stock+' '+escapeHtml(i.unit)+')').join(', ')}.
+      ${session.role==='owner' ? `<div style="margin-top:8px;"><button class="btn primary" id="wa-lowstock-btn" style="padding:6px 12px;font-size:12.5px;">Kirim Pengingat via WhatsApp</button></div>` : ''}
+    </div>
+  </div>` : `<div class="alert info"><div>✅</div><div>Semua stok masih aman di atas batas minimum.</div></div>`}
+
+  <div class="grid3">
+    <div class="stat"><div class="lbl">Jenis Barang</div><div class="num">${totalItems}</div></div>
+    <div class="stat"><div class="lbl">Total Unit Stok</div><div class="num">${totalStock}</div></div>
+    <div class="stat"><div class="lbl">Pengambilan Hari Ini</div><div class="num">${todayOut}</div></div>
+  </div>
+
+  <div class="card">
+    <h3>Absensi Hari Ini</h3>
+    ${todayAttendance.length ? `
+    <div class="table-wrap"><table>
+      <tr><th>Nama</th><th>Aktivitas</th><th>Jam</th></tr>
+      ${todayAttendance.slice().reverse().map(a=>`<tr><td>${escapeHtml(a.name)}</td><td>${a.type==='in'?'Masuk':'Pulang'}</td><td>${new Date(a.ts).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}</td></tr>`).join('')}
+    </table></div>` : `<div class="empty">Belum ada absensi hari ini.</div>`}
+  </div>
+  `;
+}
+function attachDashboardEvents(){
+  const btn = document.getElementById('wa-lowstock-btn');
+  if(btn) btn.onclick = ()=>{
+    const low = lowStockItems();
+    let msg = `*Pengingat Stok Menipis — ${DB.shopName}*\n`;
+    low.forEach(i=>{ msg += `• ${i.name}: sisa ${i.stock} ${i.unit} (batas min ${i.threshold ?? DB.lowStockDefault})\n`; });
+    openWA(msg);
+  };
+}
+function openWA(text){
+  const num = (DB.waNumber||'').replace(/[^0-9]/g,'');
+  const url = num ? `https://wa.me/${num}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`;
+  window.open(url,'_blank');
+}
+
+/* =========================================================
+   STOK BARANG
+   ========================================================= */
+function stokView(){
+  return `
+  <div class="page-head">
+    <h1>Stok Barang</h1>
+    <p>Daftar barang dan level stok saat ini.</p>
+  </div>
+
+  ${session.role==='owner' ? `
+  <div class="card">
+    <h3>+ Tambah Barang Baru</h3>
+    <div class="grid3">
+      <div class="field"><label>Nama Barang</label><input type="text" id="new-item-name" placeholder="Contoh: Kaos Polos L"></div>
+      <div class="field"><label>Satuan</label><input type="text" id="new-item-unit" placeholder="pcs / box / kg"></div>
+      <div class="field"><label>Batas Stok Minim</label><input type="number" id="new-item-threshold" placeholder="${DB.lowStockDefault}" min="0"></div>
+      <div class="field"><label>Harga Jual (Rp)</label><input type="number" id="new-item-price" placeholder="0" min="0"></div>
+    </div>
+    <button class="btn primary" id="add-item-btn">Tambah Barang</button>
+  </div>` : ''}
+
+  <div class="card">
+    <h3>Daftar Barang</h3>
+    ${DB.items.length ? `
+    <div class="table-wrap"><table>
+      <tr><th>Nama</th><th>Stok</th><th>Satuan</th><th>Batas Min</th>${session.role==='owner'?'<th>Harga Jual</th>':''}<th>Status</th>${session.role==='owner'?'<th></th>':''}</tr>
+      ${DB.items.map(it=>{
+        const th = it.threshold ?? DB.lowStockDefault;
+        const status = it.stock<=th ? '<span class="badge low">Menipis</span>' : (it.stock<=th*2 ? '<span class="badge mid">Waspada</span>' : '<span class="badge ok">Aman</span>');
+        return `<tr>
+          <td>${escapeHtml(it.name)}</td>
+          <td class="mono">${it.stock}</td>
+          <td>${escapeHtml(it.unit)}</td>
+          <td class="mono">${th}</td>
+          ${session.role==='owner'?`<td class="mono">${fmtRp(it.sellPrice||0)}</td>`:''}
+          <td>${status}</td>
+          ${session.role==='owner' ? `<td class="btn-row" style="flex-wrap:nowrap;">
+            <button class="btn ghost" style="padding:4px 9px;font-size:12px;" data-edit-item="${it.id}">Edit</button>
+            <button class="btn danger" style="padding:4px 9px;font-size:12px;" data-del-item="${it.id}">Hapus</button>
+          </td>` : ''}
+        </tr>`;
+      }).join('')}
+    </table></div>` : `<div class="empty">Belum ada barang. ${session.role==='owner'?'Tambahkan barang di atas.':''}</div>`}
+  </div>
+  `;
+}
+function attachStokEvents(){
+  const addBtn = document.getElementById('add-item-btn');
+  if(addBtn) addBtn.onclick = async ()=>{
+    const name = document.getElementById('new-item-name').value.trim();
+    const unit = document.getElementById('new-item-unit').value.trim() || 'pcs';
+    const threshold = document.getElementById('new-item-threshold').value;
+    const sellPrice = Number(document.getElementById('new-item-price').value)||0;
+    if(!name){ alert('Nama barang wajib diisi.'); return; }
+    DB.items.push({ id: uid(), name, unit, stock:0, threshold: threshold? Number(threshold): undefined, costPrice:0, sellPrice });
+    await saveDB(); renderTab();
+  };
+  document.querySelectorAll('[data-edit-item]').forEach(b=>{
+    b.onclick = async ()=>{
+      const it = DB.items.find(i=>i.id===b.dataset.editItem);
+      const newName = prompt('Nama barang:', it.name); if(newName===null) return;
+      const newUnit = prompt('Satuan:', it.unit); if(newUnit===null) return;
+      const newTh = prompt('Batas stok minim:', it.threshold ?? DB.lowStockDefault); if(newTh===null) return;
+      const newStock = prompt('Perbaiki jumlah stok manual (opsional):', it.stock); if(newStock===null) return;
+      const newPrice = prompt('Harga jual (Rp):', it.sellPrice||0); if(newPrice===null) return;
+      it.name=newName.trim()||it.name; it.unit=newUnit.trim()||it.unit;
+      it.threshold = newTh===''? undefined : Number(newTh);
+      it.stock = isNaN(Number(newStock)) ? it.stock : Number(newStock);
+      it.sellPrice = isNaN(Number(newPrice)) ? it.sellPrice : Number(newPrice);
+      await saveDB(); renderTab();
+    };
+  });
+  document.querySelectorAll('[data-del-item]').forEach(b=>{
+    b.onclick = async ()=>{
+      const it = DB.items.find(i=>i.id===b.dataset.delItem);
+      if(!it) return;
+      if(!confirm(`Hapus barang "${it.name}"? Riwayat transaksi lama tidak akan terhapus, tapi barang ini tidak akan bisa dipilih lagi untuk transaksi baru.`)) return;
+      DB.items = DB.items.filter(i=>i.id!==it.id);
+      await saveDB(); renderTab();
+    };
+  });
+}
+
+/* =========================================================
+   AMBIL BARANG (stock out, oleh karyawan) + WA report
+   ========================================================= */
+function ambilView(){
+  return `
+  <div class="page-head">
+    <h1>Ambil Barang</h1>
+    <p>Catat pengambilan barang. Stok berkurang otomatis dan laporan bisa dikirim ke WhatsApp.</p>
+  </div>
+  <div class="card">
+    ${DB.items.length ? `
+    <div class="field"><label>Barang</label>
+      <select id="out-item">${DB.items.map(i=>`<option value="${i.id}">${escapeHtml(i.name)} (sisa ${i.stock} ${escapeHtml(i.unit)})</option>`).join('')}</select>
+    </div>
+    <div class="grid3">
+      <div class="field"><label>Jumlah</label><input type="number" id="out-qty" min="1" value="1"></div>
+      <div class="field"><label>Jenis Pengambilan</label>
+        <select id="out-jenis">
+          <option value="jual">Penjualan (masuk omzet)</option>
+          <option value="lain">Bukan Penjualan (rusak/display/sample)</option>
+        </select>
+      </div>
+      <div class="field"><label>Keterangan (opsional)</label><input type="text" id="out-note" placeholder="Untuk pesanan / display, dll"></div>
+    </div>
+    <button class="btn primary" id="out-submit-btn">Catat Pengambilan</button>
+    <div id="out-result" style="margin-top:16px;"></div>
+    ` : `<div class="empty">Belum ada barang terdaftar. Minta Owner menambahkannya dulu di menu Stok Barang.</div>`}
+  </div>
+  `;
+}
+function attachAmbilEvents(){
+  const btn = document.getElementById('out-submit-btn');
+  if(!btn) return;
+  btn.onclick = async ()=>{
+    const itemId = document.getElementById('out-item').value;
+    const qty = Number(document.getElementById('out-qty').value);
+    const jenis = document.getElementById('out-jenis').value;
+    const note = document.getElementById('out-note').value.trim();
+    const item = DB.items.find(i=>i.id===itemId);
+    if(!item || !qty || qty<1){ alert('Isi jumlah dengan benar.'); return; }
+    if(qty > item.stock){ if(!confirm(`Stok ${item.name} hanya ${item.stock}. Tetap lanjutkan?`)) return; }
+    item.stock = Math.max(0, item.stock - qty);
+    const trx = { id:uid(), type:'out', jenis, itemId, itemName:item.name, unit:item.unit, qty, note, employee:session.name, ts:Date.now(),
+                  sellPriceAtTime: item.sellPrice||0, costPriceAtTime: item.costPrice||0 };
+    DB.tx.push(trx);
+    await saveDB();
+    const th = item.threshold ?? DB.lowStockDefault;
+    let msg = `*Laporan Pengambilan Barang*\n${DB.shopName}\n\n`;
+    msg += `Barang: ${item.name}\nJumlah: ${qty} ${item.unit}\nSisa stok: ${item.stock} ${item.unit}\n`;
+    if(note) msg += `Ket: ${note}\n`;
+    msg += `Oleh: ${session.name}\nWaktu: ${fmtDT(trx.ts)}`;
+    if(item.stock <= th) msg += `\n\n⚠️ Stok sudah di batas minimum (${th}).`;
+
+    document.getElementById('out-result').innerHTML = `
+      <div class="alert info"><div>✅</div><div>Pengambilan dicatat. Stok ${escapeHtml(item.name)} kini ${item.stock} ${escapeHtml(item.unit)}.</div></div>
+      <div class="receipt">${escapeHtml(msg)}</div>
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn teal" id="send-wa-btn">Kirim Laporan via WhatsApp</button>
+      </div>
+    `;
+    document.getElementById('send-wa-btn').onclick = ()=> openWA(msg);
+    renderTab.__skipReset = true;
+    // refresh the form's item list stock numbers without wiping the result panel
+    const sel = document.getElementById('out-item');
+    if(sel){ sel.innerHTML = DB.items.map(i=>`<option value="${i.id}" ${i.id===itemId?'selected':''}>${escapeHtml(i.name)} (sisa ${i.stock} ${escapeHtml(i.unit)})</option>`).join(''); }
+  };
+}
+
+/* =========================================================
+   PEMBELIAN BARANG (owner only, stock in)
+   ========================================================= */
+function pembelianView(){
+  const purchases = DB.tx.filter(t=>t.type==='in').slice().reverse().slice(0,25);
+  return `
+  <div class="page-head">
+    <h1>Pembelian Barang</h1>
+    <p>Restock barang dari supplier. Hanya bisa diakses Owner.</p>
+  </div>
+  <div class="card">
+    ${DB.items.length ? `
+    <div class="field"><label>Barang</label>
+      <select id="in-item">${DB.items.map(i=>`<option value="${i.id}">${escapeHtml(i.name)} (stok ${i.stock} ${escapeHtml(i.unit)})</option>`).join('')}</select>
+    </div>
+    <div class="grid3">
+      <div class="field"><label>Jumlah Beli</label><input type="number" id="in-qty" min="1" value="1"></div>
+      <div class="field"><label>Harga Satuan (Rp)</label><input type="number" id="in-price" min="0" value="0"></div>
+      <div class="field"><label>Supplier / Ket</label><input type="text" id="in-note" placeholder="Nama supplier"></div>
+    </div>
+    <button class="btn primary" id="in-submit-btn">Catat Pembelian</button>
+    ` : `<div class="empty">Belum ada barang terdaftar. Tambahkan dulu di menu Stok Barang.</div>`}
+  </div>
+
+  <div class="card">
+    <h3>Riwayat Pembelian Terbaru</h3>
+    ${purchases.length ? `
+    <div class="table-wrap"><table>
+      <tr><th>Tanggal</th><th>Barang</th><th>Qty</th><th>Harga Satuan</th><th>Total</th><th>Ket</th></tr>
+      ${purchases.map(t=>`<tr>
+        <td>${fmtDT(t.ts)}</td><td>${escapeHtml(t.itemName)}</td><td class="mono">${t.qty}</td>
+        <td class="mono">${fmtRp(t.price)}</td><td class="mono">${fmtRp(t.price*t.qty)}</td><td>${escapeHtml(t.note||'-')}</td>
+      </tr>`).join('')}
+    </table></div>` : `<div class="empty">Belum ada riwayat pembelian.</div>`}
+  </div>
+  `;
+}
+function attachPembelianEvents(){
+  const btn = document.getElementById('in-submit-btn');
+  if(!btn) return;
+  btn.onclick = async ()=>{
+    const itemId = document.getElementById('in-item').value;
+    const qty = Number(document.getElementById('in-qty').value);
+    const price = Number(document.getElementById('in-price').value)||0;
+    const note = document.getElementById('in-note').value.trim();
+    const item = DB.items.find(i=>i.id===itemId);
+    if(!item || !qty || qty<1){ alert('Isi jumlah dengan benar.'); return; }
+    item.stock = Number(item.stock||0) + qty;
+    item.costPrice = price || item.costPrice;
+    DB.tx.push({ id:uid(), type:'in', itemId, itemName:item.name, unit:item.unit, qty, price, note, employee:session.name, ts:Date.now() });
+    await saveDB(); renderTab();
+  };
+}
+
+/* =========================================================
+   BIAYA OPERASIONAL (owner only) — termasuk biaya iklan
+   ========================================================= */
+const KATEGORI_BIAYA = ['Iklan','Sewa','Gaji','Listrik/Internet','Kemasan/Packing','Lainnya'];
+function biayaView(){
+  const recent = DB.expenses.slice().reverse().slice(0,30);
+  return `
+  <div class="page-head">
+    <h1>Biaya Operasional</h1>
+    <p>Catat pengeluaran non-barang: iklan, sewa, gaji, dan lainnya. Dipakai untuk menghitung laba bersih di Laporan Bulanan.</p>
+  </div>
+  <div class="card">
+    <div class="grid3">
+      <div class="field"><label>Kategori</label>
+        <select id="exp-kategori">${KATEGORI_BIAYA.map(k=>`<option value="${k}">${k}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>Jumlah (Rp)</label><input type="number" id="exp-amount" min="0" value="0"></div>
+      <div class="field"><label>Keterangan</label><input type="text" id="exp-note" placeholder="Contoh: Iklan Ads Shopee bulan ini"></div>
+    </div>
+    <div class="field"><label>Tanggal</label><input type="date" id="exp-date" value="${todayKey()}" style="max-width:200px;"></div>
+    <button class="btn primary" id="add-exp-btn">Simpan Biaya</button>
+  </div>
+  <div class="card">
+    <h3>Riwayat Biaya Terbaru</h3>
+    ${recent.length ? `
+    <div class="table-wrap"><table>
+      <tr><th>Tanggal</th><th>Kategori</th><th>Jumlah</th><th>Keterangan</th><th></th></tr>
+      ${recent.map(x=>`<tr>
+        <td>${x.date}</td><td>${escapeHtml(x.kategori)}</td><td class="mono">${fmtRp(x.amount)}</td><td>${escapeHtml(x.note||'-')}</td>
+        <td><button class="btn danger" style="padding:4px 9px;font-size:12px;" data-del-exp="${x.id}">Hapus</button></td>
+      </tr>`).join('')}
+    </table></div>` : `<div class="empty">Belum ada catatan biaya.</div>`}
+  </div>
+  `;
+}
+function attachBiayaEvents(){
+  document.getElementById('add-exp-btn').onclick = async ()=>{
+    const kategori = document.getElementById('exp-kategori').value;
+    const amount = Number(document.getElementById('exp-amount').value)||0;
+    const note = document.getElementById('exp-note').value.trim();
+    const date = document.getElementById('exp-date').value || todayKey();
+    if(amount<=0){ alert('Isi jumlah biaya dengan benar.'); return; }
+    DB.expenses.push({ id: uid(), kategori, amount, note, date, ts: Date.now() });
+    await saveDB(); renderTab();
+  };
+  document.querySelectorAll('[data-del-exp]').forEach(b=>{
+    b.onclick = async ()=>{
+      if(!confirm('Hapus catatan biaya ini?')) return;
+      DB.expenses = DB.expenses.filter(x=>x.id!==b.dataset.delExp);
+      await saveDB(); renderTab();
+    };
+  });
+}
+
+/* =========================================================
+   ABSENSI
+   ========================================================= */
+function absensiView(){
+  const mine = session.role==='owner' ? DB.attendance : DB.attendance.filter(a=>a.name===session.name);
+  const recent = mine.slice().reverse().slice(0,40);
+  const lastForMe = DB.attendance.filter(a=>a.name===session.name).slice(-1)[0];
+  const canClockIn = !lastForMe || lastForMe.type==='out';
+  return `
+  <div class="page-head">
+    <h1>Absensi Kerja</h1>
+    <p>Catat jam masuk dan pulang.</p>
+  </div>
+  <div class="card">
+    <h3>Absen: ${escapeHtml(session.name)}</h3>
+    <div class="btn-row">
+      <button class="btn primary" id="clock-in-btn" ${canClockIn?'':'disabled'}>Absen Masuk</button>
+      <button class="btn danger" id="clock-out-btn" ${canClockIn?'disabled':''}>Absen Pulang</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>${session.role==='owner'?'Riwayat Absensi Semua Karyawan':'Riwayat Absensi Saya'}</h3>
+    ${recent.length ? `
+    <div class="table-wrap"><table>
+      <tr><th>Nama</th><th>Aktivitas</th><th>Waktu</th></tr>
+      ${recent.map(a=>`<tr><td>${escapeHtml(a.name)}</td><td>${a.type==='in'?'Masuk':'Pulang'}</td><td>${fmtDT(a.ts)}</td></tr>`).join('')}
+    </table></div>` : `<div class="empty">Belum ada catatan absensi.</div>`}
+  </div>
+  `;
+}
+function attachAbsensiEvents(){
+  const inBtn = document.getElementById('clock-in-btn');
+  const outBtn = document.getElementById('clock-out-btn');
+  if(inBtn) inBtn.onclick = async ()=>{ DB.attendance.push({id:uid(),name:session.name,type:'in',ts:Date.now()}); await saveDB(); renderTab(); };
+  if(outBtn) outBtn.onclick = async ()=>{ DB.attendance.push({id:uid(),name:session.name,type:'out',ts:Date.now()}); await saveDB(); renderTab(); };
+}
+
+/* =========================================================
+   LAPORAN BULANAN (printable)
+   ========================================================= */
+function laporanView(){
+  const now = new Date();
+  const defMonth = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  return `
+  <div class="page-head">
+    <h1>Laporan Bulanan</h1>
+    <p>Rekap pengeluaran barang${session.role==='owner'?' dan pembelian barang':''} per bulan. Bisa dicetak / disimpan sebagai PDF.</p>
+  </div>
+  <div class="card no-print">
+    <label>Pilih Bulan</label>
+    <div class="two-col-inline">
+      <input type="month" id="report-month" value="${defMonth}">
+      <button class="btn primary" id="print-report-btn">Cetak Laporan</button>
+    </div>
+    ${session.role!=='owner' ? `<div class="small-note">Data pembelian barang (biaya) hanya bisa dilihat dan dicetak oleh Owner.</div>` : ''}
+  </div>
+  <div id="report-output"></div>
+  `;
+}
+function buildReport(mKey){
+  const outTx = DB.tx.filter(t=>t.type==='out' && monthKey(t.ts)===mKey);
+  const inTx = DB.tx.filter(t=>t.type==='in' && monthKey(t.ts)===mKey);
+  const att = (session.role==='owner' ? DB.attendance : DB.attendance.filter(a=>a.name===session.name))
+                .filter(a=>monthKey(a.ts)===mKey);
+
+  // aggregate keluar per item
+  const outAgg = {};
+  outTx.forEach(t=>{ outAgg[t.itemName] = outAgg[t.itemName] || {qty:0, unit:t.unit}; outAgg[t.itemName].qty += t.qty; });
+
+  // aggregate beli per item
+  const inAgg = {};
+  inTx.forEach(t=>{ inAgg[t.itemName] = inAgg[t.itemName] || {qty:0, unit:t.unit, total:0}; inAgg[t.itemName].qty += t.qty; inAgg[t.itemName].total += t.qty*t.price; });
+  const totalBelanja = inTx.reduce((a,t)=>a+t.qty*t.price,0);
+
+  // attendance aggregate
+  const attAgg = {};
+  att.forEach(a=>{ attAgg[a.name] = attAgg[a.name] || {masuk:0,pulang:0}; attAgg[a.name][a.type==='in'?'masuk':'pulang']++; });
+
+  const [y,m] = mKey.split('-');
+  const monthLabel = new Date(Number(y),Number(m)-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+
+  let html = `
+  <div class="card">
+    <div class="print-only" style="margin-bottom:14px;">
+      <h2 style="margin:0;">${escapeHtml(DB.shopName)}</h2>
+      <div class="mono" style="color:var(--ink-soft);font-size:12px;">Laporan Bulanan — ${monthLabel} · Dicetak ${fmtDT(Date.now())} oleh ${escapeHtml(session.name)}</div>
+      <hr style="border:none;border-top:1px solid var(--line);margin:12px 0;">
+    </div>
+    <h3>📦 Pengeluaran Barang — ${monthLabel}</h3>
+    ${Object.keys(outAgg).length ? `
+    <div class="table-wrap"><table>
+      <tr><th>Barang</th><th>Total Keluar</th></tr>
+      ${Object.entries(outAgg).map(([name,v])=>`<tr><td>${escapeHtml(name)}</td><td class="mono">${v.qty} ${escapeHtml(v.unit)}</td></tr>`).join('')}
+    </table></div>
+    <div class="small-note" style="margin-top:10px;">Total transaksi pengambilan: ${outTx.length}</div>
+    ` : `<div class="empty">Tidak ada pengeluaran barang bulan ini.</div>`}
+  </div>`;
+
+  if(session.role==='owner'){
+    html += `
+    <div class="card">
+      <h3>🧾 Pembelian Barang — ${monthLabel} <span style="font-weight:400;color:var(--ink-soft);font-size:12px;">(khusus Owner)</span></h3>
+      ${Object.keys(inAgg).length ? `
+      <div class="table-wrap"><table>
+        <tr><th>Barang</th><th>Qty Beli</th><th>Total Biaya</th></tr>
+        ${Object.entries(inAgg).map(([name,v])=>`<tr><td>${escapeHtml(name)}</td><td class="mono">${v.qty} ${escapeHtml(v.unit)}</td><td class="mono">${fmtRp(v.total)}</td></tr>`).join('')}
+      </table></div>
+      <div style="margin-top:12px;font-weight:600;">Total Pengeluaran Pembelian: <span class="mono">${fmtRp(totalBelanja)}</span></div>
+      ` : `<div class="empty">Tidak ada pembelian barang bulan ini.</div>`}
+    </div>`;
+
+    // ---- Perhitungan Laporan Keuangan: Omzet Kotor -> Laba Bersih ----
+    const jualTx = outTx.filter(t=>t.jenis==='jual' || t.jenis===undefined);
+    const omzetKotor = jualTx.reduce((a,t)=>a + (t.qty * (t.sellPriceAtTime ?? (DB.items.find(i=>i.id===t.itemId)?.sellPrice||0))), 0);
+    const hpp = jualTx.reduce((a,t)=>a + (t.qty * (t.costPriceAtTime ?? (DB.items.find(i=>i.id===t.itemId)?.costPrice||0))), 0);
+    const labaKotor = omzetKotor - hpp;
+    const expThisMonth = DB.expenses.filter(x=> x.date && x.date.slice(0,7)===mKey );
+    const biayaAgg = {};
+    expThisMonth.forEach(x=>{ biayaAgg[x.kategori] = (biayaAgg[x.kategori]||0) + x.amount; });
+    const totalBiaya = expThisMonth.reduce((a,x)=>a+x.amount,0);
+    const biayaIklan = biayaAgg['Iklan'] || 0;
+    const labaBersih = labaKotor - totalBiaya;
+
+    html += `
+    <div class="card">
+      <h3>📊 Laporan Keuangan — ${monthLabel} <span style="font-weight:400;color:var(--ink-soft);font-size:12px;">(khusus Owner)</span></h3>
+      <div class="table-wrap"><table>
+        <tr><td>Omzet Kotor (dari penjualan)</td><td class="mono" style="text-align:right;">${fmtRp(omzetKotor)}</td></tr>
+        <tr><td>Dikurangi HPP (harga pokok barang terjual)</td><td class="mono" style="text-align:right;color:var(--red);">- ${fmtRp(hpp)}</td></tr>
+        <tr><td style="font-weight:600;">Laba Kotor</td><td class="mono" style="text-align:right;font-weight:600;">${fmtRp(labaKotor)}</td></tr>
+        ${Object.entries(biayaAgg).map(([k,v])=>`<tr><td>Dikurangi Biaya ${escapeHtml(k)}${k==='Iklan'?' 📢':''}</td><td class="mono" style="text-align:right;color:var(--red);">- ${fmtRp(v)}</td></tr>`).join('')}
+        <tr><td style="font-weight:600;">Total Biaya Operasional</td><td class="mono" style="text-align:right;font-weight:600;color:var(--red);">- ${fmtRp(totalBiaya)}</td></tr>
+        <tr style="border-top:2px solid var(--ink);"><td style="font-weight:700;font-size:14.5px;">Laba / Omzet Bersih</td><td class="mono" style="text-align:right;font-weight:700;font-size:14.5px;color:${labaBersih>=0?'var(--teal)':'var(--red)'};">${fmtRp(labaBersih)}</td></tr>
+      </table></div>
+      ${biayaIklan>0 ? `<div class="small-note" style="margin-top:10px;">Dari total biaya operasional, <strong>${fmtRp(biayaIklan)}</strong> adalah biaya iklan.</div>` : ''}
+      <div class="small-note">Catatan: hanya transaksi "Ambil Barang" berjenis <em>Penjualan</em> yang dihitung sebagai omzet. Transaksi jenis "Bukan Penjualan" (rusak/display/sample) tidak ikut dihitung.</div>
+    </div>`;
+  }
+
+  html += `
+  <div class="card">
+    <h3>🕒 Rekap Absensi — ${monthLabel}</h3>
+    ${Object.keys(attAgg).length ? `
+    <div class="table-wrap"><table>
+      <tr><th>Nama</th><th>Jumlah Masuk</th><th>Jumlah Pulang</th></tr>
+      ${Object.entries(attAgg).map(([name,v])=>`<tr><td>${escapeHtml(name)}</td><td class="mono">${v.masuk}</td><td class="mono">${v.pulang}</td></tr>`).join('')}
+    </table></div>` : `<div class="empty">Tidak ada data absensi bulan ini.</div>`}
+  </div>`;
+
+  return html;
+}
+function attachLaporanEvents(){
+  const monthInput = document.getElementById('report-month');
+  const out = document.getElementById('report-output');
+  const render1 = ()=>{ out.innerHTML = buildReport(monthInput.value); };
+  monthInput.onchange = render1;
+  document.getElementById('print-report-btn').onclick = ()=>{ render1(); setTimeout(()=>window.print(), 80); };
+  render1();
+}
+
+/* =========================================================
+   PENGATURAN (owner only)
+   ========================================================= */
+function pengaturanView(){
+  return `
+  <div class="page-head">
+    <h1>Pengaturan</h1>
+    <p>Kelola karyawan, nomor WhatsApp tujuan laporan, dan batas stok.</p>
+  </div>
+
+  <div class="card">
+    <h3>Identitas Toko</h3>
+    <div class="grid2">
+      <div class="field"><label>Nama Toko</label><input type="text" id="set-shopname" value="${escapeAttr(DB.shopName)}"></div>
+      <div class="field"><label>Nomor WhatsApp Penerima Laporan</label><input type="tel" id="set-wa" value="${escapeAttr(DB.waNumber)}" placeholder="62812xxxxxxx"></div>
+    </div>
+    <div class="field"><label>Batas Stok Menipis Default</label><input type="number" id="set-threshold" value="${DB.lowStockDefault}" min="0" style="max-width:200px;"></div>
+    <button class="btn primary" id="save-settings-btn">Simpan Pengaturan</button>
+  </div>
+
+  <div class="card">
+    <h3>Ganti PIN Owner</h3>
+    <div class="two-col-inline">
+      <input type="password" id="set-owner-pin" placeholder="PIN baru">
+      <button class="btn ghost" id="save-owner-pin-btn">Ganti PIN</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Akun Karyawan</h3>
+    <div class="tag-list">
+      ${DB.users.employees.map(e=>`<div class="pill">${escapeHtml(e.name)} <button data-del-emp="${escapeAttr(e.name)}">✕</button></div>`).join('') || '<span class="empty" style="padding:0;">Belum ada karyawan.</span>'}
+    </div>
+    <div class="grid3">
+      <div class="field"><label>Nama Karyawan Baru</label><input type="text" id="new-emp-name"></div>
+      <div class="field"><label>PIN</label><input type="password" id="new-emp-pin" placeholder="4-6 digit"></div>
+      <div class="field" style="display:flex;align-items:flex-end;"><button class="btn primary" id="add-emp-btn" style="width:100%;">Tambah Karyawan</button></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Tentang Akses Jaringan (WiFi Khusus)</h3>
+    <div class="alert info">
+      <div>ℹ️</div>
+      <div>
+        Aplikasi berjalan di browser sehingga tidak bisa mendeteksi nama WiFi secara langsung (dibatasi oleh keamanan browser).
+        Untuk membatasi akses hanya dari WiFi toko, cara yang benar-benar aman dilakukan di level jaringan, contohnya:
+        <ul style="margin:8px 0 0 18px;padding:0;">
+          <li>Host aplikasi ini di server lokal / router toko dan blokir akses dari luar jaringan tersebut, atau</li>
+          <li>Gunakan router dengan fitur "allow-list" IP/MAC address khusus perangkat karyawan, atau</li>
+          <li>Wajibkan login VPN kantor sebelum bisa membuka halaman ini.</li>
+        </ul>
+        Login dengan PIN di atas tetap membantu memastikan hanya karyawan terdaftar yang bisa masuk walau dari perangkat manapun.
+      </div>
+    </div>
+  </div>
+  `;
+}
+function attachPengaturanEvents(){
+  document.getElementById('save-settings-btn').onclick = async ()=>{
+    DB.shopName = document.getElementById('set-shopname').value.trim() || DB.shopName;
+    DB.waNumber = document.getElementById('set-wa').value.trim();
+    DB.lowStockDefault = Number(document.getElementById('set-threshold').value) || DB.lowStockDefault;
+    await saveDB(); render();
+  };
+  document.getElementById('save-owner-pin-btn').onclick = async ()=>{
+    const pin = document.getElementById('set-owner-pin').value.trim();
+    if(pin.length<4){ alert('PIN minimal 4 digit.'); return; }
+    DB.users.owner.pin = pin; await saveDB(); alert('PIN owner diganti.'); document.getElementById('set-owner-pin').value='';
+  };
+  document.getElementById('add-emp-btn').onclick = async ()=>{
+    const name = document.getElementById('new-emp-name').value.trim();
+    const pin = document.getElementById('new-emp-pin').value.trim();
+    if(!name || pin.length<4){ alert('Isi nama dan PIN minimal 4 digit.'); return; }
+    if(DB.users.employees.some(e=>e.name===name)){ alert('Nama sudah terdaftar.'); return; }
+    DB.users.employees.push({name, pin});
+    await saveDB(); renderTab();
+  };
+  document.querySelectorAll('[data-del-emp]').forEach(b=>{
+    b.onclick = async ()=>{
+      if(!confirm(`Hapus akun karyawan "${b.dataset.delEmp}"?`)) return;
+      DB.users.employees = DB.users.employees.filter(e=>e.name!==b.dataset.delEmp);
+      await saveDB(); renderTab();
+    };
+  });
+}
+
+/* =========================================================
+   INIT
+   ========================================================= */
+async function silentAutoRefresh(){
+  if(!session) return; // belum login, tidak perlu refresh
+  const el = document.activeElement;
+  const isTyping = el && ['INPUT','SELECT','TEXTAREA'].includes(el.tagName);
+  if(isTyping) return; // jangan ganggu kalau sedang mengisi form
+  try{
+    await loadDB();
+    renderTab();
+  }catch(e){ /* diam saja kalau gagal, coba lagi nanti */ }
+}
+
+(async function init(){
+  document.getElementById('app').innerHTML = `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--ink);color:#fff;font-family:'IBM Plex Mono';font-size:13px;">Memuat data toko…</div>`;
+  await loadDB();
+  render();
+  setInterval(silentAutoRefresh, 15000); // cek data terbaru tiap 15 detik
+})();
+</script>
+</body>
+</html>
