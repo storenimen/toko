@@ -500,7 +500,10 @@ function stokView(){
           <td>${escapeHtml(it.unit)}</td>
           <td class="mono">${th}</td>
           <td>${status}</td>
-          ${session.role==='owner' ? `<td><button class="btn ghost" style="padding:4px 9px;font-size:12px;" data-edit-item="${it.id}">Edit</button></td>` : ''}
+          ${session.role==='owner' ? `<td class="btn-row" style="flex-wrap:nowrap;">
+            <button class="btn ghost" style="padding:4px 9px;font-size:12px;" data-edit-item="${it.id}">Edit</button>
+            <button class="btn danger" style="padding:4px 9px;font-size:12px;" data-del-item="${it.id}">Hapus</button>
+          </td>` : ''}
         </tr>`;
       }).join('')}
     </table></div>` : `<div class="empty">Belum ada barang. ${session.role==='owner'?'Tambahkan barang di atas.':''}</div>`}
@@ -527,6 +530,15 @@ function attachStokEvents(){
       it.name=newName.trim()||it.name; it.unit=newUnit.trim()||it.unit;
       it.threshold = newTh===''? undefined : Number(newTh);
       it.stock = isNaN(Number(newStock)) ? it.stock : Number(newStock);
+      await saveDB(); renderTab();
+    };
+  });
+  document.querySelectorAll('[data-del-item]').forEach(b=>{
+    b.onclick = async ()=>{
+      const it = DB.items.find(i=>i.id===b.dataset.delItem);
+      if(!it) return;
+      if(!confirm(`Hapus barang "${it.name}"? Riwayat transaksi lama tidak akan terhapus, tapi barang ini tidak akan bisa dipilih lagi untuk transaksi baru.`)) return;
+      DB.items = DB.items.filter(i=>i.id!==it.id);
       await saveDB(); renderTab();
     };
   });
